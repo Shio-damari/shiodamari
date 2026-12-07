@@ -1,5 +1,5 @@
-# Googleカレンダーの予定を data/calendar.js に書き出して、変わっていたら自動でコミットします。
-# 3時間ごと＋「Actions」タブの「Run workflow」ボタンで手動実行もできます。
+# Googleカレンダーの予定（data/calendar.js）と、GoogleスプレッドシートのPC一覧（data/pcs.js）を読み込んで、
+# 変わっていたら自動でコミットします。3時間ごと＋「Actions」タブの「Run workflow」ボタンで手動実行もできます。
 name: update-calendar
 on:
   schedule:
@@ -15,12 +15,17 @@ jobs:
       - name: カレンダーを読み込む
         shell: powershell
         run: ./tools/update-calendar.ps1
+      - name: PC一覧（スプレッドシート）を読み込む
+        shell: powershell
+        continue-on-error: true
+        run: ./tools/update-pcs.ps1
       - name: 変わっていたらコミット
         shell: bash
         run: |
-          if git diff --quiet -I '更新:' -- data/calendar.js; then echo "変更なし"; exit 0; fi
+          if git diff --quiet -I '更新:' -- data/calendar.js data/pcs.js; then echo "変更なし"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add data/calendar.js
-          git commit -m "カレンダーの予定を更新"
+          git add data/calendar.js data/pcs.js
+          if [ -f tools/charasheet-cache.json ]; then git add tools/charasheet-cache.json; fi
+          git commit -m "カレンダーの予定・PC一覧を更新"
           git push
