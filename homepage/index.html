@@ -1,1 +1,342 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>しおだまり</title>
+<meta name="description" content="汀（みぎわ）のTRPG記録。PC・イラスト・シナリオ・セッション">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@400;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<!-- 水彩のにじみを作るフィルター（CSSの filter:url(#wc) などから使う） -->
+<svg class="svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <filter id="wc" x="-20%" y="-20%" width="140%" height="140%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="3" seed="4" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="14" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feGaussianBlur in="d" stdDeviation="0.6"/>
+  </filter>
+  <filter id="wc-rough" x="-20%" y="-30%" width="140%" height="160%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="4" seed="9" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="46" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feGaussianBlur in="d" stdDeviation="1.4"/>
+  </filter>
+  <filter id="wc-line" x="-10%" y="-100%" width="120%" height="300%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="2" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
+
+<!-- ========== オープニング（動くトップページ。終わるとメインページを表示） ========== -->
+<div class="opening" id="opening">
+  <!-- 水を含んだ紙に、絵の具がぽたりと落ちてにじみ広がる -->
+  <div class="op-blooms" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="op-stage" aria-hidden="true">
+    <p class="op-en">Tide pool of records</p>
+    <p class="op-title">しおだまり</p>
+    <p class="op-sub">TRPG RECORDS — 汀</p>
+  </div>
+  <button class="op-skip" type="button">スキップ</button>
+</div>
+<script>
+/* オープニングの制御：同じタブでは1回だけ。#pc などページ指定で来たときや、動きを控える設定では出さずにメインページを表示 */
+(function () {
+  var op = document.getElementById('opening');
+  var root = document.documentElement;
+  var seen = false;
+  try { seen = sessionStorage.getItem('shiodamariOpening') === '1'; } catch (e) {}
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var deep = location.hash && location.hash !== '#home';
+  if (seen || deep || reduce) { op.remove(); return; }
+  try { sessionStorage.setItem('shiodamariOpening', '1'); } catch (e) {}
+
+  root.classList.add('op-play');
+  var done = false;
+  function reveal() { root.classList.add('op-done'); }   /* オープニングが消えるのに合わせてメインページをふわっと表示 */
+  function finish() {
+    if (done) return;
+    done = true;
+    reveal();
+    op.remove();
+    root.classList.remove('op-play');
+  }
+  function skip() {
+    if (done || op.classList.contains('op-out')) return;
+    op.classList.add('op-out');
+    reveal();
+    setTimeout(finish, 1050);   /* スキップ時のフェード（1秒）が終わってから取り除く */
+  }
+  setTimeout(reveal, 3200);
+  op.addEventListener('click', skip);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') skip();
+  });
+  setTimeout(finish, 4900);   /* フェード（3.2〜4.8秒）が終わりきってから取り除く */
+})();
+</script>
+
+<header class="site">
+  <a class="logo" href="#home">
+    <!-- 潮だまり：岩のくぼみに残った海と、ヒトデ -->
+    <svg class="pool" viewBox="0 0 48 40" aria-hidden="true">
+      <path d="M4 24c0-9 8-16 20-16s20 6 20 15-8 14-20 14S4 33 4 24z" fill="var(--rock)"/>
+      <path d="M10 23.5c0-5.5 6-9.5 14-9.5s14 3.5 14 8.5-6 9.5-14 9.5-14-3-14-8.5z" fill="var(--accent)"/>
+      <path d="M14.5 20.5q4.5-3 10 0" stroke="var(--foam)" stroke-width="1.6" fill="none" opacity=".75" stroke-linecap="round"/>
+      <path d="M31 21.2l1.2 2.5 2.8.3-2.1 1.9.6 2.8-2.5-1.4-2.5 1.4.6-2.8-2.1-1.9 2.8-.3z" fill="var(--coral)"/>
+    </svg>
+    <span class="logo-text"><span id="site-title">しおだまり</span><small id="site-sub"></small></span>
+  </a>
+</header>
+<nav class="tabs" aria-label="ページ">
+  <a href="#home" data-view="home">トップ</a>
+  <a href="#about" data-view="about">About</a>
+  <a href="#pc" data-view="pc">PC</a>
+  <a href="#illust" data-view="illust">イラスト</a>
+  <a href="#rules" data-view="rules"><span class="nav-long">ハウス</span>ルール</a>
+  <a href="#scenario" data-view="scenario">シナリオ</a>
+  <a href="#session" data-view="session">セッション</a>
+</nav>
+
+<main class="wrap">
+  <!-- トップ -->
+  <section class="view" id="view-home" aria-labelledby="h-home">
+    <!-- 1. ヒーロー：画面幅いっぱいの水彩の海辺。中央にタイトルとボタン -->
+    <div class="band hero-band">
+      <!-- リアル寄りの海辺：空と雲・光を反射する海面・波打ち際の泡・砂の粒をSVGのノイズと光で描いています
+           （img/bg/hero.jpg を置くと、写真がこの上に重なります） -->
+      <svg class="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="sc-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fb9da"/><stop offset=".65" stop-color="#c6e2ef"/><stop offset="1" stop-color="#eef7f8"/></linearGradient>
+          <linearGradient id="sc-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#25768f"/><stop offset=".3" stop-color="#2c96aa"/><stop offset=".72" stop-color="#47bcc3"/><stop offset="1" stop-color="#93dcd4"/></linearGradient>
+          <linearGradient id="sc-sand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9b48e"/><stop offset=".3" stop-color="#e3d2b0"/><stop offset="1" stop-color="#efe4cd"/></linearGradient>
+          <linearGradient id="sc-fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6fbfc" stop-opacity="0"/><stop offset="1" stop-color="#f6fbfc"/></linearGradient>
+          <linearGradient id="sc-haze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+          <filter id="sc-clouds" x="0" y="0" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.0022 0.008" numOctaves="5" seed="11"/>
+            <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 2.4 -1.12"/>
+          </filter>
+          <filter id="sc-water" x="0" y="0" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.0035 0.045" numOctaves="4" seed="5" result="n"/>
+            <feSpecularLighting in="n" surfaceScale="4" specularConstant=".95" specularExponent="24" lighting-color="#ffffff" result="s"><feDistantLight azimuth="255" elevation="36"/></feSpecularLighting>
+            <feComposite in="s" in2="SourceGraphic" operator="arithmetic" k2=".55" k3="1" result="m"/>
+            <feComposite in="m" in2="SourceAlpha" operator="in"/>
+          </filter>
+          <filter id="sc-foam" x="0" y="0" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.006 0.06" numOctaves="4" seed="2"/>
+            <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 3.2 -1.3"/>
+            <feComposite in2="SourceAlpha" operator="in"/>
+          </filter>
+          <filter id="sc-grain" x="0" y="0" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="4"/>
+            <feColorMatrix values="0 0 0 0 .42  0 0 0 0 .34  0 0 0 0 .24  0 0 0 .55 -.12"/>
+            <feComposite in2="SourceAlpha" operator="in"/>
+          </filter>
+        </defs>
+        <rect width="1600" height="590" fill="url(#sc-sky)"/>
+        <rect width="1600" height="584" filter="url(#sc-clouds)" opacity=".9"/>
+        <rect y="580" width="1600" height="200" fill="url(#sc-sea)" filter="url(#sc-water)"/>
+        <rect y="568" width="1600" height="26" fill="url(#sc-haze)"/>
+        <path d="M0 768 Q400 756 800 766 T1600 762 V800 H0Z" fill="#b39c76" opacity=".5"/>
+        <rect y="780" width="1600" height="120" fill="url(#sc-sand)"/>
+        <rect y="780" width="1600" height="120" filter="url(#sc-grain)"/>
+        <path d="M0 754 Q400 742 800 754 T1600 750 V786 Q1200 796 800 786 T0 790Z" fill="#fff" filter="url(#sc-foam)"/>
+        <rect y="820" width="1600" height="80" fill="url(#sc-fade)"/>
+      </svg>
+      <div class="washes" aria-hidden="true">
+        <i class="w-sky"></i><i class="w-sun"></i><i class="w-sea"></i><i class="w-sea2"></i><i class="w-sand"></i>
+      </div>
+      <!-- 海の演出：空をわたるカモメ、水面のきらめき、寄せては返す波 -->
+      <div class="gulls" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="sparkles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="sea-waves" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="hero-center">
+        <p class="hero-en">Tide pool of TRPG records</p>
+        <h1 id="h-home">しおだまり</h1>
+        <p class="hero-lead">汀（みぎわ）のTRPG記録</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#pc">PCを見る</a>
+          <a class="btn" href="#session">セッション予定</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. ようこそ：左に絵、右にあいさつ文 -->
+    <div class="sec intro-sec">
+      <div class="intro-art" aria-hidden="true">
+        <span class="intro-wash"></span>
+        <svg class="pool" viewBox="0 0 48 40">
+          <path d="M4 24c0-9 8-16 20-16s20 6 20 15-8 14-20 14S4 33 4 24z" fill="var(--rock)"/>
+          <path d="M10 23.5c0-5.5 6-9.5 14-9.5s14 3.5 14 8.5-6 9.5-14 9.5-14-3-14-8.5z" fill="var(--accent)"/>
+          <path d="M14.5 20.5q4.5-3 10 0" stroke="var(--foam)" stroke-width="1.6" fill="none" opacity=".75" stroke-linecap="round"/>
+          <path d="M31 21.2l1.2 2.5 2.8.3-2.1 1.9.6 2.8-2.5-1.4-2.5 1.4.6-2.8-2.1-1.9 2.8-.3z" fill="var(--coral)"/>
+        </svg>
+      </div>
+      <div class="intro-text">
+        <p class="sec-en">Welcome</p>
+        <h2 class="sec-h">ようこそ、しおだまりへ</h2>
+        <p id="home-intro"></p>
+        <a class="btn" href="#about">このサイトについて</a>
+      </div>
+    </div>
+
+    <!-- 3. コンテンツ：番号付きの入口 -->
+    <div class="sec">
+      <div class="sec-title"><p class="sec-en">Contents</p><h2>コンテンツ</h2></div>
+      <nav class="index" aria-label="コンテンツ">
+        <a href="#about"><svg class="i-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20 4 10a8 8 0 0 1 16 0z M12 20 8.5 5.5 M12 20V4.5 M12 20l3.5-14.5"/></svg><span class="i-no">01</span><span class="i-en">About</span><b>このサイトについて</b><small>プロフィール・リンク・権利表記</small></a>
+        <a href="#pc"><svg class="i-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/></svg><span class="i-no">02</span><span class="i-en">Characters</span><b>PC一覧</b><small>探索者・冒険者たちの記録</small></a>
+        <a href="#illust"><svg class="i-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l5 5-9.5 9.5H5.5v-5z M13 6l5 5 M4 21h16"/></svg><span class="i-no">03</span><span class="i-en">Illustrations</span><b>イラスト</b><small>立ち絵・セッション記念絵</small></a>
+        <a href="#rules"><svg class="i-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h9l3.5 3.5v13.5H6z M15 3.5V7h3.5 M9 11h6.5 M9 14.5h6.5 M9 18h4"/></svg><span class="i-no">04</span><span class="i-en">House Rules</span><b>ハウスルール</b><small>卓で使うルールのまとめ</small></a>
+        <a href="#scenario"><svg class="i-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5.5h6a2.5 2.5 0 0 1 2.5 2.5v12a2 2 0 0 0-2-2H3.5z M20.5 5.5h-6A2.5 2.5 0 0 0 12 8v12a2 2 0 0 1 2-2h6.5z"/></svg><span class="i-no">05</span><span class="i-en">Scenarios</span><b>シナリオ</b><small>気になる・所持・通過済み</small></a>
+        <a href="#session"><svg class="i-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="9" cy="9" r="1.1"/><circle cx="12" cy="12" r="1.1"/><circle cx="15" cy="15" r="1.1"/></svg><span class="i-no">06</span><span class="i-en">Sessions</span><b>セッション</b><small>予定と報告・Googleカレンダー</small></a>
+      </nav>
+    </div>
+
+    <!-- 4. PCの紹介（色の違う帯） -->
+    <div class="band band-alt">
+      <div class="divider top" aria-hidden="true"><i></i><i></i></div>
+      <div class="divider bottom" aria-hidden="true"><i></i><i></i></div>
+      <div class="sec-title"><p class="sec-en">Characters</p><h2>PCたち</h2><p>これまで一緒に卓を囲んできた自PCです</p></div>
+      <div class="grid feat-pcs" id="home-pcs"></div>
+      <p class="sec-more"><a class="btn" href="#pc">すべてのPCを見る</a></p>
+    </div>
+
+    <!-- 5. 最新の記録 -->
+    <div class="sec">
+      <div class="sec-title"><p class="sec-en">Latest</p><h2>最新の記録</h2></div>
+      <div class="home-cols">
+        <div class="panel">
+          <h3><a href="#session">次のセッション</a></h3>
+          <ul class="mini" id="home-next"></ul>
+        </div>
+        <div class="panel">
+          <h3><a href="#session">最近の報告</a></h3>
+          <ul class="mini" id="home-reports"></ul>
+        </div>
+        <div class="panel">
+          <h3><a href="#scenario">所持シナリオ</a></h3>
+          <ul class="mini" id="home-reading"></ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. 新着イラスト -->
+    <div class="sec">
+      <div class="sec-title"><p class="sec-en">New Arrivals</p><h2>新着イラスト</h2></div>
+      <div class="marquee" id="home-illust"></div>
+      <p class="sec-more"><a class="btn" href="#illust">イラストをすべて見る</a></p>
+    </div>
+
+    <!-- 7. 次のセッション（行動を促す帯） -->
+    <div class="band cta-band">
+      <div class="divider top" aria-hidden="true"><i></i><i></i></div>
+      <div class="bubbles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div id="home-cta"></div>
+    </div>
+  </section>
+
+  <!-- PC -->
+  <section class="view" id="view-pc" aria-labelledby="h-pc">
+    <div class="head">
+      <div><h2 id="h-pc" data-en="Characters">PC一覧</h2><p>システムで絞り込めます。カードを押すと、そのPCの紹介ページが開きます。</p></div>
+      <span class="count" id="pc-count"></span>
+    </div>
+    <div class="filters">
+      <div class="chips" id="sys-filters" role="group" aria-label="システムで絞り込み"></div>
+      <label class="search" for="pc-search">検索 <input id="pc-search" type="search" placeholder="名前・職業"></label>
+    </div>
+    <!-- 性別・身長・年齢で絞り込み、並べ替え（pcs.js に gender / height / age があるときだけ表示） -->
+    <div class="pc-tools">
+      <label class="sel">性別 <select id="pc-gender"></select></label>
+      <div class="range" id="rng-h"><span class="rl">Height</span><span class="dual"><input type="range" aria-label="身長の下限"><input type="range" aria-label="身長の上限"></span><span class="rval"></span></div>
+      <div class="range" id="rng-a"><span class="rl">Age</span><span class="dual"><input type="range" aria-label="年齢の下限"><input type="range" aria-label="年齢の上限"></span><span class="rval"></span></div>
+      <div class="sorts" role="group" aria-label="並べ替え">
+        <button type="button" data-pcsort="order" aria-pressed="true">作成順</button>
+        <button type="button" data-pcsort="height" aria-pressed="false">身長順</button>
+        <button type="button" data-pcsort="age" aria-pressed="false">年齢順</button>
+      </div>
+      <button type="button" class="reset" id="pc-reset">リセット</button>
+    </div>
+    <div class="grid" id="pc-grid"></div>
+  </section>
+
+  <!-- PC紹介（#pc/ID で表示。中身は js/app.js が pcs.js から作ります） -->
+  <section class="view" id="view-pcd" aria-labelledby="pcd-name">
+    <div id="pcd"></div>
+  </section>
+
+  <!-- イラスト -->
+  <section class="view" id="view-illust" aria-labelledby="h-il">
+    <div class="head">
+      <div><h2 id="h-il" data-en="Illustrations">イラスト</h2><p>自PCの立ち絵・セッション記念絵など。</p></div>
+      <span class="count" id="il-count"></span>
+    </div>
+    <div class="filters"><div class="chips" id="il-filters" role="group" aria-label="タグで絞り込み"></div></div>
+    <div class="gallery" id="gallery"></div>
+  </section>
+
+  <!-- シナリオ -->
+  <section class="view" id="view-scenario" aria-labelledby="h-sc">
+    <div class="head">
+      <div><h2 id="h-sc" data-en="Scenarios">シナリオ</h2><p>気になる・所持・読了・通過済みのシナリオの記録。</p></div>
+      <span class="count" id="sc-count"></span>
+    </div>
+    <div class="filters">
+      <div class="chips" id="sc-filters" role="group" aria-label="状態で絞り込み"></div>
+      <label class="search" for="sc-sys">システム
+        <select id="sc-sys"></select>
+      </label>
+    </div>
+    <div class="sc-list" id="sc-list"></div>
+  </section>
+
+  <!-- セッション -->
+  <section class="view" id="view-session" aria-labelledby="h-se">
+    <div class="head">
+      <div><h2 id="h-se" data-en="Sessions">セッション</h2><p>予定と報告。感想はネタバレ防止のため折りたたんでいます。</p></div>
+      <span class="count" id="se-count"></span>
+    </div>
+    <div class="filters"><div class="chips" id="se-filters" role="group" aria-label="絞り込み"></div></div>
+    <div id="se-cal"></div>
+    <div id="se-list"></div>
+  </section>
+
+  <!-- About -->
+  <!-- ========== ハウスルール ========== -->
+  <section class="view" id="view-rules" aria-labelledby="h-ru">
+    <div class="head">
+      <div><h2 id="h-ru" data-en="House Rules">ハウスルール</h2><p>卓で使うハウスルールのまとめです。目次から各項目へ移動できます。</p></div>
+      <span class="count" id="ru-count"></span>
+    </div>
+    <div class="filters" id="ru-filters"><div class="chips" id="ru-sets" role="group" aria-label="ルールの切り替え"></div></div>
+    <div id="rules-box"></div>
+  </section>
+
+  <section class="view" id="view-about" aria-labelledby="h-ab">
+    <div class="head"><div><h2 id="h-ab" data-en="About this site">About</h2></div></div>
+    <div class="about" id="about"></div>
+  </section>
+</main>
+
+<footer><div class="wrap" id="footer"></div></footer>
+
+<dialog id="pc-dialog" aria-labelledby="pc-d-name"></dialog>
+<dialog id="il-dialog"></dialog>
+<dialog id="sc-dialog"></dialog>
+
+<!-- データ（ここを編集して更新） -->
+<script src="data/site.js"></script>
+<script src="data/systems.js"></script>
+<script src="data/pcs.js"></script>
+<script src="data/illusts.js"></script>
+<script src="data/scenarios.js"></script>
+<script src="data/sessions.js"></script>
+<script src="data/rules.js"></script>
+<script src="data/calendar.js"></script>
+<!-- 表示プログラム -->
+<script src="js/app.js"></script>
+</body>
+</html>
 
